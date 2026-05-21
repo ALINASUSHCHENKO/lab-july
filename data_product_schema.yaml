@@ -1,0 +1,32 @@
+# data_product_schema.yaml
+domain: academic_performance
+version: "1.0.0"
+owner: data_team@university.edu
+
+interfaces:
+  input:
+    - source: LMS API
+      format: JSON
+      frequency: real-time
+    - source: CSV grades export
+      format: CSV/Parquet
+      frequency: daily
+  output:
+    - bucket: s3://academic-performance/bronze/
+      format: Parquet
+    - bucket: s3://academic-performance/gold/
+      format: Parquet (Delta Lake)
+
+sla:
+  freshness: < 1 hour
+  availability: 99.5%
+  latency_p99: < 30s
+
+quality_metrics:
+  - no_duplicate_student_ids
+  - grade_range_0_100
+  - no_null_submission_dates
+
+data_lineage:
+  sources: [LMS_API, CSV_export]
+  targets: [bronze_layer, silver_layer, gold_layer, feature_store]

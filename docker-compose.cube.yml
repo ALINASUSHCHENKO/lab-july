@@ -1,0 +1,22 @@
+version: "3.8"
+
+networks:
+  data_platform_network:
+    external: true
+
+services:
+  cube:
+    image: cubejs/cube:latest
+    ports:
+      - "4000:4000"
+    environment:
+      - CUBEJS_DB_TYPE=clickhouse
+      - CUBEJS_DB_HOST=clickhouse
+      - CUBEJS_DB_PORT=8123
+      - CUBEJS_DB_NAME=default
+      - CUBEJS_API_SECRET=mysecretkey12345
+      - CUBEJS_DEV_MODE=true
+    volumes:
+      - ./cube_schema:/cube/conf/schema
+    networks:
+      - data_platform_network
